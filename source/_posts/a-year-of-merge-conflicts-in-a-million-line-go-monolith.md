@@ -25,15 +25,15 @@ I have no fix to show. Two earlier posts describe work in the same repository, [
 
 ## The system
 
-The backend is one Go module that builds one binary and runs it in about fifteen roles: public, open and internal API servers, a websocket server, a task center that dispatches work to model providers, an event bus, queue consumers, a payment service, an admin server and a script runner. The product is an AI content platform: a user picks a model and sends a prompt, the backend queues the generation as a task, tracks it, stores the result and the asset, and bills the account. Model training and portfolios live in the same module. The stores are Firestore for operational records, Elasticsearch for the search indexes, Redis for the task queue and shared state, and object storage for files. Two sibling services write three of the same Firestore collections.
+The backend is one Go module that builds one binary and runs it in about fifteen roles: API servers, queue consumers, cron jobs and a script runner. The product is an AI content platform: a user sends a prompt to a model, the backend runs it as a task, stores the result and bills the account. The stores are Firestore, Elasticsearch, Redis and object storage; two sibling services write three of the same Firestore collections.
 
-Every role is layered the same way: a controller takes the request, a service holds the logic, a repository talks to the stores, and `singleton.go` wires them together; cron jobs and scripts go through the same services and repositories. So a feature is vertical, and every layer has one file where a feature adds itself.
+Every role is layered the same way, controller → service → repository, wired through `singleton.go`, and the cron jobs and scripts go through the same code. So a feature is vertical, and every layer has one file where a feature adds itself.
 
 {% asset_img architecture.png Five business modules, each a vertical slice through controller, service and repository. Every layer funnels into one shared file, with its conflicted-merge count from the table: the route table, the constants and singletons, the Redis keys and SDK versions. Every module's repository writes the same stores, which the cron jobs, the scripts and two sibling services also write %}
 
 ## Where the conflicts are
 
-Those files are where the conflicts are, and every SDK bump edits `go.mod` and `go.sum` as well. These are the files that needed a manual resolution most often:
+Those files are where the conflicts are, plus `go.mod`, which every SDK bump edits. These are the files that needed a manual resolution most often:
 
 | File | Conflicted merges | Authors | What it is |
 | --- | --- | --- | --- |
@@ -47,15 +47,15 @@ Those files are where the conflicts are, and every SDK bump edits `go.mod` and `
 | Redis key registry | 103 | — | Keys appended by everyone |
 | Script runner's command switch | 70 | 24 | One case per script |
 
-Five of these are registries: thirty people appending to the same list, not two people editing the same function, and git cannot merge two appends to one place. `go.mod` is on the list because the shared SDKs are bumped by commit rather than by release, about 820 times in the window.
+Five of these are registries: thirty people appending to the same list, not two people editing the same function, and git cannot merge two appends to one place.
 
-By git's [combined diff](https://git-scm.com/docs/diff-format#_combined_diff_format), 1,912 of the 4,036 merges, 47.4%, carried a hand resolution; the real number is higher, because a resolution that takes one side whole leaves no trace. The monthly rate stayed between 40% and 56% all year.
+By git's [combined diff](https://git-scm.com/docs/diff-format#_combined_diff_format), that is 47.4% of the year's merges, and the true count is higher, since taking one side whole leaves no trace. The monthly rate stayed between 40% and 56% all year.
 
 ## The release path
 
 Most of the resolving happens on the feature branch, before anything reaches a trunk, and it lands on a few people: four accounts resolved 1,014 of the 1,912.
 
-The three trunks move together. The same 1,175 merge commits sit on `release`, `pre` and `develop`, 95% of the release merges, because someone pushes `develop` forward to `pre` and `release` by hand. Our release path takes one feature branch through them in order, and each step waits for a test pass:
+The three trunks move together: someone pushes `develop` forward to `pre` and `release` by hand, so 95% of the release merges are the same commits on all three. Our release path takes one feature branch through them in order, and each step waits for a test pass:
 
 ```text
               ┌──▶ develop  (test)
@@ -63,23 +63,23 @@ feature ──────┼──▶ pre      (staging)
               └──▶ release ─▶ tag ─▶ deploy
 ```
 
-The history matches it: for 196 of the last 200 feature branches that reached `release`, the tip is also reachable from `develop` and `pre`. A feature branch lives about half a day from fork to release. Tags come about four times a day, annotated within seconds of the commit. Two ways around the path are routine: more than a quarter of the commits on each trunk's first-parent line are direct pushes rather than merges, and 53 of the 498 tags sit outside the `release` chain, cut from the live tag, so that hotfix never passes `develop` or `pre`.
+The history matches it: for 196 of the last 200 feature branches that reached `release`, the tip is also reachable from `develop` and `pre`, and a branch lives about half a day from fork to release, at about four releases a day. Two ways around the path are routine: direct pushes to the trunks, and hotfix tags cut from the live tag, which never pass `develop` or `pre`.
 
-Fifteen process roles, 98 cron jobs and the scripts write to the same repository layer, and two sibling services write three of the same Firestore collections through a shared SDK, which is another post. With releases going out four times a day, a change to a shared model is live within hours while the cron jobs, the scripts and the sibling service still read and write the same data through the definitions they were built with. The cadence does not cause the coupling, but it leaves nothing between a change and its consumers.
+Everything writes to the same data through the same code: the roles, the cron jobs, the scripts, and two sibling services through a shared SDK. With releases going out four times a day, a change to a shared model is live within hours while everything else keeps the definitions it was built with. The cadence does not cause the coupling, but it leaves nothing between a change and its consumers.
 
 ## What changed this year
 
-Nothing I found in the history was aimed at the conflict rate. The biggest change to the code's shape was for tooling: on 2026-10-19 a command split the 32 largest Go files into 82 files in the same package, about 300,000 lines, so that the IDE could index them and agents could read them whole. The conflict rate stayed put, 49% in October and 43% in November, inside the year's band. That is what the diagnosis predicts: the chunks share a package, and routes, constants, accessors and keys are still appended to the same files.
+Nothing I found in the history was aimed at the conflict rate. The biggest change to the code's shape was for tooling: in October a command split the 32 largest Go files into 82 files in the same package, about a quarter of the Go code, so that the IDE could index them and agents could read them whole. The conflict rate stayed put, 49% in October and 43% in November, inside that band. That is what the diagnosis predicts: the chunks share a package, and routes, constants, accessors and keys are still appended to the same files.
 
 ## What agents do
 
-Agents write a growing share of the commits: the two-field commit format the agent workflow brought in June covers 4% of that month's commits and 28% to 39% from August on, and commits touching five or more files went from 6 to 7% through July to 32% by November. The conflict rate did not move. The agents did what the repository's pattern tells them to do: they appended to the same lists. The first structure built for them, a knowledge index with a hook that requires a document before a change, has conflicted about sixty times since it arrived in August.
+Agents write a growing share of the commits, 28% to 39% of them since August by the commit format the agent workflow uses, and commits touching five or more files went from 6 to 7% through July to 32% by November. The conflict rate did not move. The agents did what the repository's pattern tells them to do: they appended to the same lists.
 
 That changes the arithmetic. The append rate used to be bounded by headcount: eighty people, about 1,900 interruptions a year. One engineer with agents is worth roughly n engineers of that rhythm, so the append rate is now bounded by review and release capacity, and the lists fill n times faster. For a system that agents will code from the start, I would design the append points before the features: every place a feature wants to add itself should be generated or discovered rather than hand-edited, so a feature is a new file, never an edit to a shared list. The [contract-generated platform](/posts/scaling-four-engineers-to-eighteen-go-services-with-generated-contracts/) in an earlier post worked this way. The size budget has to assume the n as well: a structure that carried eighty people's appends will not carry the same appends concentrated in a few people with agents.
 
 ## What is still open
 
-The gates sit in the environments, not in the repository. The only CI job is an AI review with a 32-item Go checklist, allowed to fail; the build and the deploy run in Jenkins, started by hand after the tag, and nothing in the repository says whether that job runs the tests. A hand-resolved merge takes a median of 12 minutes against 4 for a clean one, and one in four runs past an hour: about 1,900 interruptions a year, paid by the people who own the branches.
+The gates sit in the environments, not in the repository. The only CI job is an AI review that is allowed to fail; the build and the deploy run in Jenkins, started by hand, and nothing in the repository says whether the tests run. A hand-resolved merge takes a median of 12 minutes against 4 for a clean one: about 1,900 interruptions a year, paid by the people who own the branches.
 
 I respect what the release process does. Three or four releases a day from a codebase where half the merges need a human is process doing real work. But it pays for that with people, and the fixes so far make the code easier to read without making it easier to change. For this repository I still do not know what the right first move is, and splitting more files would not be it. For the next one, I would start from where a feature is allowed to add itself.
 
@@ -95,8 +95,7 @@ git shortlog -sn HEAD | wc -l                                # 81 authors
 git ls-files '*.go' | grep -v _test.go | xargs cat | wc -l   # 1,268,475 non-test lines
 git ls-files '*_test.go' | xargs cat | wc -l                 # 110,798 test lines, 8.0%
 git log --since=2025-11-27 --merges --format=%H | wc -l      # 4,036 merges in the window
-git log --since=2025-11-27 --format=%H -- go.mod | wc -l       # 816 go.mod changes
-# the fifteen process roles and 98 cron jobs were counted from the source tree, not git
+# the fifteen process roles and the 98 cron jobs in the figure were counted from the source tree, not git
 
 # merges with a manual resolution: the combined diff lists a file only when the
 # result differs from both parents, so a one-sided resolution leaves no entry
@@ -136,17 +135,12 @@ git log --first-parent --merges -200 --format='%P' origin/release | while read a
   echo $(( ($(git log -1 --format=%ct $b) - $(git log -1 --format=%ct $(git merge-base $a $b))) / 3600 ))
 done | sort -n | awk '{a[NR]=$1} END{print a[int(NR/2)]}'    # 12 hours
 
-# direct pushes: non-merge commits on a trunk's first-parent line
-git log --since=2025-11-27 --first-parent --format=%H origin/release | wc -l                     # 1,708
+# direct pushes: non-merge commits on the release branch's first-parent line
 git log --since=2025-11-27 --first-parent --format='%H %P' origin/release | awk 'NF==2' | wc -l  # 474 direct pushes, 28%
 
-# tags from 2026-08-01 to 11-27: count, annotated share, seconds after the target
-# commit, and whether the target is on the release chain
+# tags from 2026-08-01 to 11-27: how many, and whether the target is on the release chain
 git for-each-ref --format='%(creatordate:short)|%(taggerdate:unix)|%(*objectname)|%(objectname)|%(contents:subject)' refs/tags/v* | awk -F'|' '$1>="2026-08-01" && $1<="2026-11-27"' > /tmp/tags.txt
 wc -l < /tmp/tags.txt                                        # 498 tags in 116 days, 4.3 a day
-awk -F'|' '$2!=""' /tmp/tags.txt | wc -l                    # 390 annotated, 78%
-while IFS='|' read d t peeled obj s; do [ -n "$t" ] && echo $(( t - $(git log -1 --format=%ct ${peeled:-$obj}) )); done < /tmp/tags.txt | sort -n | awk '{a[NR]=$1} END{print a[int(NR/2)]}'
-                                                             # 33 seconds between tag and target commit
 while IFS='|' read d t peeled obj s; do git merge-base --is-ancestor ${peeled:-$obj} origin/release || echo off; done < /tmp/tags.txt | wc -l
                                                              # 53 off the release chain; 8 of their messages say cut from a live tag
 
@@ -165,13 +159,8 @@ git show --name-status --format= $c | awk -F'\t' '$1 ~ /^A/{print $2} $1 ~ /^R/{
 git show --name-status --format= $c | awk -F'\t' '$1 ~ /^A/{print $2} $1 ~ /^R/{print $3}' | while read f; do git show $c:"$f" | wc -l; done | awk '{s+=$1} END{print s}'   # about 297,000 lines, 23% of the Go code
 
 # agent-era shape by month, non-merge commits since June 2026: share in the two-field
-# format (4% in June, 19% in July, 28-39% from August) and share touching five or more
-# files (6-7% through July, 12% in August, 32% by November)
+# format (28-39% from August) and share touching five or more files (6-7% through July,
+# 32% by November)
 git log --no-merges --since=2026-06-01 --format='%ad|%s' --date=format:%Y-%m | awk -F'|' '{t[$1]++; if ($2 ~ /^C:/) a[$1]++} END {for (m in t) printf "%s %d/%d\n", m, a[m]+0, t[m]}' | sort
 git log --no-merges --since=2026-06-01 --format='@@%H %ad' --date=format:%Y-%m --name-only | awk '/^@@/{if(n){t[m]++; if(c>=5)w[m]++}; m=$2; n++; c=0; next} NF{c++} END{for (k in t) printf "%s %d/%d\n", k, w[k]+0, t[k]}' | sort
-
-# conflicts that touched the agent knowledge index since it arrived (.claude/, 2026-08-14)
-for m in $(git log --since=2026-08-14 --merges --format=%H); do
-  git diff-tree --cc -r --name-only --no-commit-id $m | grep -q '^\.claude/' && echo x
-done | wc -l                                                # 60
 ```
