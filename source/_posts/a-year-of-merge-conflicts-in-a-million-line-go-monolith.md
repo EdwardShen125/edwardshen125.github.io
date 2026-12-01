@@ -33,19 +33,17 @@ Every role is layered the same way, controller → service → repository, wired
 
 ## Where the conflicts are
 
-Those files are where the conflicts are, plus `go.mod`, which every SDK bump edits. These are the files that needed a manual resolution most often:
+Those files are where the conflicts are, and so are the three largest files. The ones that needed a manual resolution most often:
 
-| File | Conflicted merges | Authors | What it is |
-| --- | --- | --- | --- |
-| A 20,000-line controller | 476 | 27 | Feed assembly, one file |
-| `consts.go` | 306 | 29 | Constants appended by everyone |
-| Route registration (`api.go`) | 282 | 30 | 1,500-odd routes in one file |
-| `go.mod` / `go.sum` | 258 / 246 | 22 | Shared SDK versions overwritten |
-| `singleton.go` | 226 | 30 | About 350 accessors appended by everyone |
-| Another 20,000-line controller | 188 | 20 | Task flows, one file |
-| A 14,000-line service | 178 | 23 | Task flows, one file |
-| Redis key registry | 103 | — | Keys appended by everyone |
-| Script runner's command switch | 70 | 24 | One case per script |
+| File | Conflicted merges | What it is |
+| --- | --- | --- |
+| Three 14,000–20,000-line files: two controllers, one service | 476, 188, 178 | one file per flow |
+| `consts.go` | 306 | registry: constants |
+| Route registration (`api.go`) | 282 | registry: 1,500-odd routes |
+| `go.mod` | 258 | SDK versions, every bump edits it |
+| `singleton.go` | 226 | registry: about 350 accessors |
+| Redis key registry | 103 | registry: keys |
+| Script runner's command switch | 70 | registry: one case per script |
 
 Five of these are registries: thirty people appending to the same list, not two people editing the same function, and git cannot merge two appends to one place.
 
