@@ -23,7 +23,7 @@ I have no fix to show. Two earlier posts describe work in the same repository, [
 
 {% asset_img cover.png Hand-resolved merge conflicts per month over twelve months in a million-line Go monolith: 1,912 of 4,036 merges, 47.4% for the year, with the two months after the file split highlighted %}
 
-## The system
+## Layers, no modules
 
 The backend is one Go module that builds one binary and runs it in about fifteen roles: API servers, queue consumers, cron jobs and a script runner. The product is an AI content platform: a user sends a prompt to a model, the backend runs it as a task, stores the result and bills the account. The stores are Firestore, Elasticsearch, Redis and object storage; two sibling services write three of the same Firestore collections.
 
@@ -31,7 +31,7 @@ Every role is layered the same way, controller → service → repository, wired
 
 {% asset_img architecture.png Five business modules, each a vertical slice through controller, service and repository. Every layer funnels into one shared file, with its conflicted-merge count from the table: the route table, the constants and singletons, the Redis keys and SDK versions. Every module's repository writes the same stores, which the cron jobs, the scripts and two sibling services also write %}
 
-## Where the conflicts are
+## Where everyone appends
 
 Those files are where the conflicts are, and so are the three largest files: a conflict is two features meeting where no boundary was built. The files that needed a manual resolution most often:
 
@@ -51,7 +51,7 @@ Appending is also the cheapest move in the repository. A route is one line, a co
 
 By git's [combined diff](https://git-scm.com/docs/diff-format#_combined_diff_format), that is 47.4% of the year's merges, and the true count is higher, since taking one side whole leaves no trace. The monthly rate stayed between 40% and 56% all year.
 
-## The release path
+## Procedure, not mechanism
 
 Most of the resolving happens on the feature branch, before anything reaches a trunk, and it lands on a few people: four accounts resolved 1,014 of the 1,912. Those four are the integration layer, and the cost is paid out of the one budget nobody plans: attention. Nothing in the code holds that knowledge but them.
 
@@ -67,19 +67,19 @@ The history matches it: for 196 of the last 200 feature branches that reached `r
 
 Everything writes to the same data through the same code: the roles, the cron jobs, the scripts, and two sibling services through a shared SDK. The only contract between the writers is the schema, and it is bumped by commit. With releases going out four times a day, a change to a shared model is live within hours while everything else keeps the definitions it was built with. The cadence does not cause the coupling, but it leaves nothing between a change and its consumers.
 
-## What changed this year
+## A split for the tools
 
 Nothing I found in the history was aimed at the conflict rate. The one change to the code's shape was for the tools, not for the people: in October a command split the 32 largest Go files into 82 files in the same package, about a quarter of the Go code, so that the IDE could index them and agents could read them whole. The conflict rate stayed put, 49% in October and 43% in November, inside that band. That is what the diagnosis predicts: the split changed what the files are, not where a feature adds itself, and the registries were untouched.
 
 A structure changes when the procedure around it breaks, and this one has not: four releases a day is the proof that it works, and that proof is what keeps it from being replaced.
 
-## What agents do
+## Agents multiply the pattern
 
 Agents write a growing share of the commits, 28% to 39% of them since August by the commit format the agent workflow uses, and commits touching five or more files went from 6 to 7% through July to 32% by November. The conflict rate did not move. An agent learns the repository from its history, and the most repeated instruction in that history is the append: every feature it can see added itself to the same files. Agents follow the code, not the procedure, and whatever the pattern is, n multiplies it.
 
 That changes the arithmetic. The append rate used to be bounded by headcount: eighty people, about 1,900 interruptions a year. One engineer with agents is worth roughly n engineers of that rhythm, so the append rate is now bounded by review and release capacity, and the lists fill n times faster. The pipeline is automated end to end except for the two steps that were always manual, resolving the merge and approving it, and n does not multiply the people who do them. For a system that agents will code from the start, I would design the append points before the features: every place a feature wants to add itself should be generated or discovered rather than hand-edited, so a feature is a new file, never an edit to a shared list, and an agent has nothing to append to. The [contract-generated platform](/posts/scaling-four-engineers-to-eighteen-go-services-with-generated-contracts/) in an earlier post worked this way. The size budget has to assume the n as well: a structure that carried eighty people's appends will not carry the same appends concentrated in a few people with agents.
 
-## What is still open
+## Nothing enforces anything
 
 Nothing in the repository enforces anything. The only CI job is an AI review that is allowed to fail; the build and the deploy run in Jenkins, started by hand, and nothing in the repository says whether the tests run. A hand-resolved merge takes a median of 12 minutes against 4 for a clean one: about 1,900 interruptions a year, paid by the people who own the branches.
 
