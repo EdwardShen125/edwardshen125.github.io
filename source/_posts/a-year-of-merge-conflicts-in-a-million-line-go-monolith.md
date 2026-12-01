@@ -29,7 +29,7 @@ The backend is one Go module that builds one binary and runs it in about fifteen
 
 Every role is layered the same way: a controller takes the request, a service holds the logic, a repository talks to the stores, and `singleton.go` wires them together; cron jobs and scripts go through the same services and repositories. So a feature is vertical, and every layer has one file where a feature adds itself.
 
-{% asset_img architecture.png The backend as one binary running about fifteen roles, every role layered controller, service, repository, four stores shared with two sibling services, and the five files a feature appends to %}
+{% asset_img architecture.png Five business modules, each a vertical slice through controller, service and repository. Every layer funnels into one shared file, with its conflicted-merge count from the table: the route table, the constants and singletons, the Redis keys and SDK versions. Every module's repository writes the same stores, which the cron jobs, the scripts and two sibling services also write %}
 
 ## Where the conflicts are
 
