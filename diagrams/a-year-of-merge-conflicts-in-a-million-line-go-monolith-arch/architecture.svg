@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" font-family="'JetBrains Mono','Menlo',monospace">
+<defs>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#3c3c3c" stroke-width="0.5"/></pattern>
+<marker id="a#9aa0a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9aa0a6"/></marker>
+<marker id="a#8ab4f8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8ab4f8"/></marker>
+<marker id="a#fdd663" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#fdd663"/></marker>
+</defs>
+<rect width="1200" height="680" fill="#212121"/>
+<rect width="1200" height="680" fill="url(#grid)"/>
+<line x1="182" y1="300" x2="254" y2="300" stroke="#9aa0a6" stroke-width="1.5" marker-end="url(#a#9aa0a6)"/>
+<line x1="796" y1="300" x2="892" y2="300" stroke="#9aa0a6" stroke-width="1.5" marker-end="url(#a#9aa0a6)"/>
+<line x1="1034" y1="100" x2="1034" y2="150" stroke="#fdd663" stroke-width="1.5" marker-end="url(#a#fdd663)"/>
+<line x1="529" y1="540" x2="529" y2="566" stroke="#f28b82" stroke-width="1.5" stroke-dasharray="3,4"/>
+<rect x="32" y="265" width="150" height="70" rx="6" fill="#212121"/>
+<rect x="32" y="265" width="150" height="70" rx="6" fill="#303030" stroke="#9aa0a6" stroke-width="1.5"/>
+<text x="107" y="296" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">clients</text>
+<text x="107" y="316" font-size="11" fill="#9aa0a6" text-anchor="middle" font-weight="normal">web · app · tools</text>
+<rect x="262" y="120" width="534" height="420" rx="6" fill="#212121"/>
+<rect x="262" y="120" width="534" height="420" rx="6" fill="#303030" stroke="#8ab4f8" stroke-width="1.5"/>
+<text x="282" y="148" font-size="13" fill="#ffffff" text-anchor="start" font-weight="bold">one binary · one Go module · about 15 roles</text>
+<text x="282" y="178" font-size="12" fill="#9aa0a6" text-anchor="start" font-weight="normal">API servers (public · open · internal) · websocket</text>
+<text x="282" y="197" font-size="12" fill="#9aa0a6" text-anchor="start" font-weight="normal">task center · event bus · queue consumers · payment</text>
+<text x="282" y="216" font-size="12" fill="#9aa0a6" text-anchor="start" font-weight="normal">admin · cron jobs · script runner</text>
+<line x1="282" y1="240" x2="776" y2="240" stroke="#3c3c3c" stroke-width="1"/>
+<line x1="422" y1="300" x2="459" y2="300" stroke="#8ab4f8" stroke-width="1.5" marker-end="url(#a#8ab4f8)"/>
+<line x1="599" y1="300" x2="636" y2="300" stroke="#8ab4f8" stroke-width="1.5" marker-end="url(#a#8ab4f8)"/>
+<rect x="282" y="272" width="140" height="56" rx="6" fill="#212121"/>
+<rect x="282" y="272" width="140" height="56" rx="6" fill="#2a3a52" stroke="#8ab4f8" stroke-width="1.5"/>
+<text x="352" y="296" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">controller</text>
+<text x="352" y="316" font-size="10" fill="#9aa0a6" text-anchor="middle" font-weight="normal">takes the request</text>
+<rect x="459" y="272" width="140" height="56" rx="6" fill="#212121"/>
+<rect x="459" y="272" width="140" height="56" rx="6" fill="#2a3a52" stroke="#8ab4f8" stroke-width="1.5"/>
+<text x="529" y="296" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">service</text>
+<text x="529" y="316" font-size="10" fill="#9aa0a6" text-anchor="middle" font-weight="normal">holds the logic</text>
+<rect x="636" y="272" width="140" height="56" rx="6" fill="#212121"/>
+<rect x="636" y="272" width="140" height="56" rx="6" fill="#2a3a52" stroke="#8ab4f8" stroke-width="1.5"/>
+<text x="706" y="296" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">repository</text>
+<text x="706" y="316" font-size="10" fill="#9aa0a6" text-anchor="middle" font-weight="normal">talks to the stores</text>
+<text x="529" y="366" font-size="11" fill="#9aa0a6" text-anchor="middle" font-weight="normal">the same three layers in every role, wired by singleton.go</text>
+<text x="529" y="386" font-size="11" fill="#9aa0a6" text-anchor="middle" font-weight="normal">cron jobs and scripts go through them too</text>
+<text x="529" y="426" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">a feature is vertical:</text>
+<text x="529" y="446" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">it adds a route, constants, singletons, a service method,</text>
+<text x="529" y="466" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">a repository method, maybe a cron job or a script</text>
+<text x="529" y="506" font-size="11" fill="#9aa0a6" text-anchor="middle" font-weight="normal">every role is built from this one tree</text>
+<rect x="900" y="40" width="268" height="60" rx="6" fill="#212121"/>
+<rect x="900" y="40" width="268" height="60" rx="6" fill="#303030" stroke="#9aa0a6" stroke-width="1.5"/>
+<text x="1034" y="66" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">two sibling services</text>
+<text x="1034" y="86" font-size="11" fill="#9aa0a6" text-anchor="middle" font-weight="normal">same SDK, same data</text>
+<text x="1044" y="130" font-size="10" fill="#fdd663" text-anchor="start" font-weight="normal">3 shared collections</text>
+<rect x="900" y="150" width="268" height="390" rx="6" fill="#212121"/>
+<rect x="900" y="150" width="268" height="390" rx="6" fill="#303030" stroke="#9aa0a6" stroke-width="1.5"/>
+<text x="920" y="178" font-size="13" fill="#ffffff" text-anchor="start" font-weight="bold">stores</text>
+<rect x="918" y="196" width="232" height="64" rx="6" fill="#212121"/>
+<rect x="918" y="196" width="232" height="64" rx="6" fill="#3a2f4a" stroke="#9aa0a6" stroke-width="1.5"/>
+<text x="930" y="223" font-size="13" fill="#ffffff" text-anchor="start" font-weight="bold">Firestore</text>
+<text x="930" y="243" font-size="10" fill="#9aa0a6" text-anchor="start" font-weight="normal">operational records</text>
+<rect x="918" y="284" width="232" height="64" rx="6" fill="#212121"/>
+<rect x="918" y="284" width="232" height="64" rx="6" fill="#3a2f4a" stroke="#9aa0a6" stroke-width="1.5"/>
+<text x="930" y="311" font-size="13" fill="#ffffff" text-anchor="start" font-weight="bold">Elasticsearch</text>
+<text x="930" y="331" font-size="10" fill="#9aa0a6" text-anchor="start" font-weight="normal">search indexes</text>
+<rect x="918" y="372" width="232" height="64" rx="6" fill="#212121"/>
+<rect x="918" y="372" width="232" height="64" rx="6" fill="#3a2f4a" stroke="#9aa0a6" stroke-width="1.5"/>
+<text x="930" y="399" font-size="13" fill="#ffffff" text-anchor="start" font-weight="bold">Redis</text>
+<text x="930" y="419" font-size="10" fill="#9aa0a6" text-anchor="start" font-weight="normal">task queue · shared state</text>
+<rect x="918" y="460" width="232" height="64" rx="6" fill="#212121"/>
+<rect x="918" y="460" width="232" height="64" rx="6" fill="#3a2f4a" stroke="#9aa0a6" stroke-width="1.5"/>
+<text x="930" y="487" font-size="13" fill="#ffffff" text-anchor="start" font-weight="bold">object storage</text>
+<text x="930" y="507" font-size="10" fill="#9aa0a6" text-anchor="start" font-weight="normal">files</text>
+<rect x="262" y="566" width="906" height="90" rx="6" fill="#212121"/>
+<rect x="262" y="566" width="906" height="90" rx="6" fill="#3a2626" stroke="#f28b82" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="282" y="592" font-size="12" fill="#f28b82" text-anchor="start" font-weight="bold">and every layer has one file where a feature adds itself:</text>
+<text x="282" y="616" font-size="12" fill="#ffffff" text-anchor="start" font-weight="normal">route table · constants · singleton accessors · Redis keys · script commands</text>
+<text x="282" y="640" font-size="10" fill="#9aa0a6" text-anchor="start" font-weight="normal">these five files are the registries in the next section</text>
+</svg>
